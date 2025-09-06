@@ -36,6 +36,7 @@ ALLOWED_HOSTS = ['*']
 
 INSTALLED_APPS = [
     'accounts.apps.AccountsConfig',
+    'files.apps.FilesConfig',
 
     # pip installed apps
     'corsheaders',
