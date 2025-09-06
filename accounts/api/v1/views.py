@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework.pagination import PageNumberPagination
 from rest_framework import status
 from accounts.models import User
+from accounts.api.permissions import IsOwnerOrReadOnly
 from .serializers import (UserAdminSerializer,
                           UserReadSerializer,
                           UserCreateSerializer,
@@ -44,6 +45,7 @@ class UserViewSet(ModelViewSet):
     Provides list, retrieve, and delete actions for common users and owners.
     """
     pagination_class = UserPagination
+    permission_classes = [IsOwnerOrReadOnly]
 
     def get_queryset(self):
         if self.request.user.is_authenticated:

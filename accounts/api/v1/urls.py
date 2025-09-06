@@ -19,5 +19,5 @@ urlpatterns = [
          name='token_blacklist'),
     path('auth/change-password/', UserChangePasswordAPIView.as_view(),
          name='change-password' ),
-    path('users/', include(router.urls)),
+    path('', include(router.urls)),
 ]
