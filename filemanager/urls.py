@@ -30,5 +30,6 @@ urlpatterns = [
     path('api/schema/redoc/', SpectacularRedocView.as_view(),
          name='redoc'),
     path('api/v1/accounts/', include('accounts.api.v1.urls')),
+    path('api/v1/files/', include('files.api.v1.urls')),
     path('__debug__/', include(debug_toolbar.urls)),
 ]
