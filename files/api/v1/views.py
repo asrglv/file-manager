@@ -1,7 +1,9 @@
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.exceptions import NotFound
+from rest_framework.permissions import IsAdminUser
 from files.models import File
+from files.api.permissions import IsOwner
 from .serializers import (FileAdminReadSerializer,
                           FileAdminUpdateSerializer,
                           FileReadSerializer,
@@ -42,6 +44,7 @@ class FileAdminViewSet(ModelViewSet):
     Provides list, retrieve, create, update, and delete actions.
     """
     pagination_class = FilePagination
+    permission_classes = [IsAdminUser]
 
     def get_queryset(self):
         return File.objects.all()
@@ -63,6 +66,7 @@ class MyFileViewSet(ModelViewSet):
     Provides list, retrieve, create, and delete actions.
     """
     pagination_class = FilePagination
+    permission_classes = [IsOwner]
 
     def get_queryset(self):
         user = self.request.user
