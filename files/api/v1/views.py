@@ -47,7 +47,22 @@ class FileAdminViewSet(ModelViewSet):
     permission_classes = [IsAdminUser]
 
     def get_queryset(self):
-        return File.objects.all()
+        """
+        Return queryset for all files.
+
+        Return queryset by filters: owner, status.
+        """
+        queryset = File.objects.all()
+        file_status = self.request.query_params.get('status', None)
+        file_owner = self.request.query_params.get('owner', None)
+        if file_owner is not None:
+            queryset = queryset.filter(owner__email=file_owner)
+        if file_status is not None:
+            if file_status == 'active':
+                queryset = queryset.filter(active=True)
+            elif file_status == 'disabled':
+                queryset = queryset.filter(active=False)
+        return queryset
 
     def get_serializer_class(self):
         if self.action in ['list', 'retrieve']:
