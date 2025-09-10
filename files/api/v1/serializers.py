@@ -129,9 +129,16 @@ class FileAdminReadSerializer(serializers.ModelSerializer):
 
     Used only by admins for representing files.
     """
+    file = serializers.SerializerMethodField()
+    owner = serializers.StringRelatedField(read_only=True)
+
     class Meta:
         model = File
-        fields = '__all__'
+        fields = ['id', 'filename', 'file', 'size', 'owner',
+                  'created_at', 'active']
+
+    def get_file(self, obj):
+        return obj.file.name
 
 
 class FileAdminUpdateSerializer(serializers.ModelSerializer):
@@ -174,3 +181,9 @@ class FileCreateSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data['owner'] = self.context['request'].user
         return super().create(validated_data)
+
+
+class DownloadFileSerializer(serializers.Serializer):
+    file_id = serializers.PrimaryKeyRelatedField(
+        queryset=File.objects.filter(active=True)
+    )
