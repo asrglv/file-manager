@@ -1,4 +1,5 @@
 from django.http import FileResponse
+from django.contrib.postgres.search import TrigramSimilarity
 from django.shortcuts import get_object_or_404
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.pagination import PageNumberPagination
@@ -88,7 +89,7 @@ class MyFileViewSet(ModelViewSet):
     Provides list, retrieve, create, and delete actions.
     """
     pagination_class = FilePagination
-    permission_classes = [IsOwner]
+    permission_classes = [IsAuthenticated, IsOwner]
     http_method_names = ['get', 'post', 'delete', 'head', 'options']
 
     def get_queryset(self):
@@ -130,3 +131,36 @@ class DownloadFileAPIView(GenericAPIView):
                                 filename=file.filename)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+
+class FileSearchAPIView(GenericAPIView):
+    """
+    Endpoint for searching files.
+    """
+    pagination_class = FilePagination
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, *args, **kwargs):
+        query = request.query_params.get('query', None)
+        paginator = self.pagination_class()
+
+        if query is not None:
+            search_result = File.objects.annotate(
+                similarity=TrigramSimilarity('filename', query)
+            ).filter(active=True, owner=request.user, similarity__gte=0.1
+                     ).order_by('-similarity')
+
+            page = paginator.paginate_queryset(search_result, request)
+            serializer = self.get_serializer(page, many=True)
+            return paginator.get_paginated_response(serializer.data)
+
+        page = paginator.paginate_queryset(File.objects.none(), request)
+        serializer = self.get_serializer(page, many=True)
+        return paginator.get_paginated_response(serializer.data)
+
+    def get_queryset(self):
+        return File.objects.filter(active=True)
+
+    def get_serializer_class(self):
+        if self.request.user.is_superuser:
+            return FileAdminReadSerializer
+        return FileReadSerializer

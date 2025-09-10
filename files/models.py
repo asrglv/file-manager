@@ -1,4 +1,4 @@
-import uuid
+import uuid, os
 from django.db import models
 from django.conf import settings
 
@@ -9,7 +9,7 @@ USER = settings.AUTH_USER_MODEL
 def custom_upload_to(instance, filename):
     ext = filename.split('.')[-1]
     new_filename = f"{uuid.uuid4().hex}.{ext}"
-    return f"uploads/{instance.owner.email}/{new_filename}"
+    return f"upload/{instance.owner.email}/{new_filename}"
 
 class File(models.Model):
     owner = models.ForeignKey(USER, on_delete=models.CASCADE,
@@ -27,7 +27,12 @@ class File(models.Model):
             self.size = self.file.size
         super().save(*args, **kwargs)
 
+    def delete(self, *args, **kwargs):
+        if self.file:
+            file_path = self.file.path
+            if os.path.exists(file_path):
+                os.remove(file_path)
+        super().delete(*args, **kwargs)
+
     def __str__(self):
         return self.filename
-
-
