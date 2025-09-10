@@ -10,10 +10,15 @@ gunicorn==23.0.0
 inflection==0.5.1
 jsonschema==4.25.1
 jsonschema-specifications==2025.4.1
+lxml==6.0.1
 packaging==25.0
+pillow==11.3.0
 psycopg2==2.9.10
 PyJWT==2.10.1
+PyPDF2==3.0.1
+python-docx==1.2.0
 python-dotenv==1.1.1
+python-magic==0.4.27
 PyYAML==6.0.2
 referencing==0.36.2
 rpds-py==0.27.1
