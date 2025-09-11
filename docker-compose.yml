@@ -1,0 +1,61 @@
+services:
+  database:
+    image: postgres
+    container_name: filemanager-db
+    restart: unless-stopped
+    env_file:
+      - db.env
+    volumes:
+      - ./init-pg-trgm.sql:/docker-entrypoinnt-init-db.d/init-pg-trgm.sql
+    networks:
+      - db-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      timeout: 10s
+      interval: 30s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build: .
+    image: filemanager-backend
+    container_name: filemanager-backend-app
+    restart: unless-stopped
+    env_file:
+      - backend.env
+    volumes:
+      - static-volume:/app/static
+      - media-volume:/app/media
+    networks:
+      - common-network
+      - db-network
+    depends_on:
+      database:
+        condition: service_healthy
+
+  nginx:
+    image: nginx
+    container_name: filemanager-nginx
+    restart: unless-stopped
+    env_file:
+      - nginx.env
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template
+      - static-volume:/app/static
+    networks:
+      - common-network
+    ports:
+      - 8000:80
+    depends_on:
+      database:
+        condition: service_healthy
+      backend:
+        condition: service_started
+
+networks:
+  common-network:
+  db-network:
+
+volumes:
+  static-volume:
+  media-volume:

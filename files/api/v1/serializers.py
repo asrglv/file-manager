@@ -166,9 +166,9 @@ class FileReadSerializer(serializers.ModelSerializer):
 
 class FileCreateSerializer(serializers.ModelSerializer):
     """
-    Serializer for the User model.
+    Serializer for the File model.
 
-    Used for creating users.
+    Used for creating files.
     """
     class Meta:
         model = File

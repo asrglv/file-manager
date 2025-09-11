@@ -51,7 +51,7 @@ class FilePagination(PageNumberPagination):
 @extend_schema_view(
     list=extend_schema(
         parameters=[
-OpenApiParameter(
+            OpenApiParameter(
                 name='owner',
                 location=OpenApiParameter.QUERY,
                 type=OpenApiTypes.STR,
@@ -64,7 +64,7 @@ OpenApiParameter(
                 description='Status of the file.',
             ),
         ]
-    )
+    ),
 )
 class FileAdminViewSet(ModelViewSet):
     """
