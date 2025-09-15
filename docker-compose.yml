@@ -1,12 +1,12 @@
 services:
   database:
     image: postgres
-    container_name: filemanager-db
+    container_name: file-storage-db
     restart: unless-stopped
     env_file:
       - db.env
     volumes:
-      - ./init-pg-trgm.sql:/docker-entrypoinnt-init-db.d/init-pg-trgm.sql
+      - ./init-pg-trgm.sql:/docker-entrypoint-initdb.d/init-pg-trgm.sql
     networks:
       - db-network
     healthcheck:
@@ -17,8 +17,8 @@ services:
       start_period: 10s
 
   backend:
-    image: filemanager-backend
-    container_name: filemanager-backend-app
+    image: ${DOCKER_HUB_USER}/file-storage
+    container_name: file-storage-app
     restart: unless-stopped
     env_file:
       - backend.env
@@ -34,17 +34,18 @@ services:
 
   nginx:
     image: nginx
-    container_name: filemanager-nginx
+    container_name: file-storage-nginx
     restart: unless-stopped
     env_file:
       - nginx.env
     volumes:
       - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template
+      - ./index.html:/var/www/html/index.html
       - static-volume:/app/static
     networks:
       - common-network
     ports:
-      - 8000:80
+      - ${HOST_PORT}:80
     depends_on:
       database:
         condition: service_healthy
