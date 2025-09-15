@@ -7,6 +7,7 @@ from docx import Document
 
 
 FILE_SIZE_LIMIT = 10 * 1024 * 1024
+FILE_SIZE_LIMIT_SHORT = 10
 
 
 class ValidateFile:
@@ -46,7 +47,7 @@ class ValidateFile:
     def validate_file_size(self):
         if self.size > FILE_SIZE_LIMIT:
             raise serializers.ValidationError(
-                f'The file size should not exceed {FILE_SIZE_LIMIT} MB'
+                f'The file size should not exceed {FILE_SIZE_LIMIT_SHORT} MB'
             )
 
     def validate_extension(self):
